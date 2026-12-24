@@ -1,0 +1,10 @@
+name = "prisma-business-centre"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-06-01"
+
+# Create the database once with:  npx wrangler d1 create prisma
+# then paste the id it prints here. The tables make themselves on first use.
+[[d1_databases]]
+binding = "DB"
+database_name = "prisma"
+database_id = "00000000-0000-0000-0000-000000000000"

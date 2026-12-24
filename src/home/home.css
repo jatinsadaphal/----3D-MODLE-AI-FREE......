@@ -1,0 +1,546 @@
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+@layer components {
+  .skip {
+    position: fixed;
+    left: 12px;
+    top: -60px;
+    z-index: 100;
+    padding: 12px 18px;
+    background: var(--color-navy);
+    color: #fff;
+    font-weight: 600;
+  }
+  .skip:focus {
+    top: 12px;
+  }
+
+  /* the picture box holds the tower still (16:9); the wider view sits behind it and reaches 40% further on every side */
+  .hero {
+    --h: calc(100svh - 72px - 92px);
+    --tw: max(1.86 * var(--h), 72vw);
+    --px: calc(70vw - 0.534 * var(--tw)); /* left edge of the front picture */
+    --pb: -2%;
+    --nx: calc(70vw - 0.282 * var(--tw) - 22px); /* where the floor numbers stand */
+    position: relative;
+    height: var(--h);
+    min-height: 560px;
+    max-height: 1180px;
+    overflow: hidden;
+    background: linear-gradient(#5b7690, #a8a59e 60%, #2a2b2f);
+    color: var(--color-ivory);
+  }
+  .hero-pic {
+    position: absolute;
+    width: var(--tw);
+    aspect-ratio: 16 / 9;
+    left: var(--px);
+    bottom: var(--pb);
+  }
+  .hero-wide {
+    position: absolute;
+    left: -40%;
+    top: -40%;
+    width: 180%;
+    height: 180%;
+    max-width: none;
+  }
+  .hero-main {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    mask-image:
+      linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent),
+      linear-gradient(transparent, #000 6%, #000 94%, transparent);
+    mask-composite: intersect;
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /* fades out by the time it reaches the floor numbers, so they can be dark on the pale sky */
+    background: linear-gradient(
+      90deg,
+      rgb(9 18 37 / 0.68),
+      rgb(9 18 37 / 0.48) calc(var(--nx) * 0.5),
+      rgb(9 18 37 / 0.29) calc(var(--nx) - 70px),
+      transparent calc(var(--nx) + 90px)
+    );
+  }
+  .hero-copy {
+    position: absolute;
+    left: max(20px, calc(50vw - 616px));
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: max(300px, calc(var(--nx) - 50px - max(20px, 50vw - 616px))); /* stops short of the floor numbers */
+  }
+  .hero-dim {
+    fill: rgb(9 18 37 / 0.4);
+    pointer-events: none;
+    animation: fade 0.3s ease-out;
+  }
+  .hero-floor {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    transition: stroke 0.2s;
+  }
+  .hero-floor[data-on='true'] {
+    stroke: var(--color-gold);
+  }
+  .hero-rung {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    margin-left: -44px;
+    font-size: 14.5px;
+    font-weight: 650;
+    color: var(--color-navy);
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    animation: rung 0.6s ease-out calc(0.2s + var(--i) * 80ms) forwards;
+  }
+  .hero-rung::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgb(12 24 48 / 0.5);
+    transition:
+      width 0.2s,
+      background 0.2s;
+  }
+  .hero-rung::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 11px;
+    height: 1px;
+    background: rgb(12 24 48 / 0.65);
+  }
+  .hero-rung[data-on='true'] {
+    font-weight: 700;
+  }
+  .hero-rung[data-on='true']::after {
+    background: var(--color-gold);
+    width: 4px;
+  }
+  /* while one floor is lit and the rest of the picture is dimmed */
+  .hero-pic[data-hot='true'] .hero-rung {
+    color: var(--color-ivory);
+  }
+  .hero-pic[data-hot='true'] .hero-rung::before,
+  .hero-pic[data-hot='true'] .hero-rung:not([data-on='true'])::after {
+    background: rgb(245 240 230 / 0.6);
+  }
+  .hero-tag {
+    position: absolute;
+    transform: translateY(-50%);
+    padding: 15px 18px;
+    width: max-content;
+    max-width: 250px;
+    pointer-events: none;
+    animation: fade 0.25s ease-out;
+  }
+  .hero-tag::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    width: 22px;
+    height: 1px;
+    background: var(--color-gold);
+  }
+  /* tall and squarish windows: words above, building below */
+  @media (max-aspect-ratio: 5/4) {
+    .hero {
+      --h: calc(100svh - 72px);
+      --tw: 156vw;
+      --px: calc(97vw - 0.79 * var(--tw)); /* the building sits right, its floor numbers on the left */
+      --pb: 0px;
+      min-height: 640px;
+    }
+    .hero-wide {
+      mask-image: linear-gradient(transparent, #000 26%);
+    }
+    .hero-copy {
+      top: 34px;
+      right: 20px;
+      transform: none;
+      max-width: 640px;
+    }
+    .hero-shade {
+      background: linear-gradient(rgb(9 18 37 / 0.66), rgb(9 18 37 / 0.32) 44%, transparent 58%);
+    }
+    .hero-tag {
+      display: none;
+    }
+  }
+  @media (max-aspect-ratio: 5/4) and (min-width: 700px) {
+    .hero {
+      --tw: min(150vw, 2.1 * max(640px, var(--h)) - 680px); /* leaves the words their room above */
+    }
+    .hero-shade {
+      background: linear-gradient(rgb(9 18 37 / 0.66), rgb(9 18 37 / 0.3) 30%, transparent 41%);
+    }
+  }
+
+  .record {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 0;
+    background: var(--color-shell);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .record > div {
+    padding: 20px;
+    border-top: 1px solid var(--color-rule);
+  }
+  .record dt {
+    font-size: 13.5px;
+    color: rgb(22 35 58 / 0.7);
+  }
+  .record dd {
+    margin: 3px 0 0;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  @media (min-width: 900px) {
+    .record {
+      grid-template-columns: repeat(4, auto);
+      height: 92px;
+      align-items: center;
+      padding: 0 max(20px, calc(50vw - 636px));
+    }
+    .record > div {
+      padding: 4px 28px 4px 20px;
+      border: 0;
+      border-left: 1px solid var(--color-rule);
+    }
+  }
+
+  .size-tab,
+  .room-tab {
+    position: relative;
+    flex: none;
+    min-height: 50px;
+    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .size-tab:first-child {
+    padding-left: 0;
+    margin-right: 0;
+  }
+  .size-tab::after {
+    content: '';
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: -1px;
+    height: 2px;
+    background: var(--color-navy);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  .size-tab:first-child::after {
+    left: 0;
+  }
+  .size-tab[aria-pressed='true']::after {
+    transform: scaleX(1);
+  }
+  .size-tab:not([aria-pressed='true']) {
+    color: rgb(22 35 58 / 0.7);
+  }
+  .room-tab + .room-tab {
+    border-left: 1px solid var(--color-rule);
+  }
+  .room-tab[aria-pressed='true'] {
+    background: var(--color-navy);
+    color: var(--color-shell);
+  }
+
+  /* the building from its garden side: a row for each level, a box for each space */
+  .elev {
+    min-width: 700px;
+  }
+  .elev-row {
+    display: flex;
+    margin-bottom: 3px;
+  }
+  .elev-name {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    margin-right: 5px;
+    font-weight: 550;
+    font-size: 15px;
+    color: rgb(22 35 58 / 0.75);
+  }
+  .elev-cells {
+    display: flex;
+    flex: 1;
+    gap: 3px;
+    min-width: 0;
+  }
+  .elev-cells > i {
+    flex: 1 1 0;
+  }
+  .elev-free {
+    display: grid;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 34px;
+    padding-left: 12px;
+    border: 1px solid var(--color-rule);
+    font-size: 13.5px;
+    color: rgb(22 35 58 / 0.72);
+    white-space: nowrap;
+  }
+  .elev-ground {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0 0 39px;
+    padding-top: 9px;
+    border-top: 2px solid var(--color-ink);
+    font-size: 14px;
+    color: rgb(22 35 58 / 0.75);
+  }
+  .unit {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 56px;
+    overflow: hidden;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding-left: clamp(7px, 0.9vw, 13px);
+    background: #e6dccb;
+    text-align: left;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      opacity 0.2s;
+  }
+  .unit b {
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit span {
+    font-size: 13px;
+    white-space: nowrap;
+    color: rgb(22 35 58 / 0.75);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit:hover {
+    background: #d9caaf;
+  }
+  .unit[data-status='available'] {
+    background: #ccdacb;
+  }
+  .unit[data-status='available']:hover {
+    background: #b6cab6;
+  }
+  .unit[data-status='hold'] {
+    background: #ecd6a6;
+  }
+  .unit[data-status='sold'] {
+    background: #ebe6dc;
+  }
+  .unit[data-status='sold'] b {
+    text-decoration: line-through;
+    font-weight: 400;
+  }
+  .unit[data-dim='true'] {
+    opacity: 0.36;
+  }
+  .unit[aria-pressed='true'] {
+    background: var(--color-navy);
+    color: var(--color-shell);
+  }
+  .unit[aria-pressed='true'] span {
+    color: #d9cfbd;
+  }
+  .unit:focus-visible {
+    outline-offset: -4px;
+  }
+  /* three kinds of information, side by side */
+  .known {
+    display: grid;
+    margin-top: 44px;
+    border-top: 1px solid var(--color-ink);
+  }
+  .known-col {
+    padding: 26px 0 30px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .known-col ul {
+    margin-top: 16px;
+  }
+  .known-col li {
+    padding: 10px 0;
+    font-size: 16px;
+    line-height: 1.45;
+    border-top: 1px solid var(--color-rule);
+  }
+  @media (min-width: 960px) {
+    .known {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .known-col {
+      padding: 30px 34px 34px;
+      border-left: 1px solid var(--color-rule);
+    }
+    .known-col:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+
+  .room-pic {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+  }
+  .room-pic[data-on='true'] {
+    opacity: 1;
+  }
+  .style-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    padding: 18px 0;
+    border-top: 1px solid rgb(245 240 230 / 0.2);
+    text-align: left;
+    transition: padding 0.3s ease;
+    opacity: 0.8;
+  }
+  .style-row:hover {
+    opacity: 1;
+  }
+  .style-row[aria-checked='true'] {
+    opacity: 1;
+    padding-left: 18px;
+    box-shadow: inset 3px 0 0 var(--color-gold);
+  }
+}
+@keyframes rung {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@layer components {
+  .paper {
+    width: min(820px, 100%);
+    margin: 24px auto;
+    padding: 48px;
+    background: #fff;
+  }
+  @media (max-width: 700px) {
+    .paper {
+      margin: 0;
+      padding: 76px 20px 40px;
+    }
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .paper {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  * {
+    print-color-adjust: exact;
+  }
+}
+
+/* the building by day, from the angle of the developer's own picture */
+@layer components {
+  .day img {
+    display: block;
+    width: 100%;
+    height: clamp(300px, 56vw, 86vh);
+    object-fit: cover;
+    object-position: 46% 40%;
+  }
+  .day figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 40px;
+    padding-block: 22px;
+    font-size: 17px;
+  }
+  .day-note {
+    font-size: 15px;
+    opacity: 0.75;
+  }
+}
+
+/* the showroom and the cafe, each opening in the tour */
+@layer components {
+  .places {
+    display: grid;
+    gap: 34px 28px;
+    padding-top: 34px;
+  }
+  @media (min-width: 800px) {
+    .places {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .place-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    margin-bottom: 16px;
+  }
+  .place-card span {
+    text-decoration: underline transparent;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 0.2s;
+  }
+  .place-card:hover span {
+    text-decoration-color: var(--color-gold);
+  }
+}

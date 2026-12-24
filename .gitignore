@@ -1,0 +1,16 @@
+node_modules
+dist
+reference
+screenshots
+film-work
+.dev.vars
+data
+.wrangler
+vercel-site
+.vercel
+blender/out
+__pycache__
+.env*
+*.db
+*.db-*
+*.log

@@ -1,0 +1,165 @@
+@layer components {
+  .side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px 20px 0;
+    background: var(--color-navy);
+    color: var(--color-ivory);
+  }
+  @media (min-width: 1024px) {
+    .side {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      gap: 40px;
+      padding: 28px 24px;
+    }
+  }
+  .side-nav {
+    display: flex;
+    overflow-x: auto;
+  }
+  .side-nav a {
+    flex: none;
+    padding: 12px 16px 12px 0;
+    margin-right: 12px;
+    font-size: 16px;
+    color: var(--color-mist);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .side-nav a:hover {
+    color: var(--color-ivory);
+  }
+  .side-nav a[aria-current] {
+    color: var(--color-ivory);
+    border-color: var(--color-gold);
+  }
+  @media (min-width: 1024px) {
+    .side-nav {
+      flex-direction: column;
+    }
+    .side-nav a {
+      margin: 0 -24px;
+      padding: 13px 24px;
+      border-bottom: 0;
+      border-left: 3px solid transparent;
+    }
+  }
+  .seg {
+    flex: none;
+    height: 46px;
+    padding: 0 16px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .seg + .seg {
+    border-left: 1px solid var(--color-rule);
+  }
+  .seg[aria-pressed='true'] {
+    background: var(--color-navy);
+    color: var(--color-shell);
+  }
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 15.5px;
+  }
+  .table th,
+  .table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .table thead th {
+    font-size: 14px;
+    font-weight: 550;
+    color: rgb(22 35 58 / 0.75);
+    white-space: nowrap;
+  }
+  .table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .spaces {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .space {
+    padding: 12px 14px 8px;
+    border: 1px solid var(--color-rule);
+    background: var(--color-shell);
+  }
+  [data-stage='new'] {
+    background: #f3e6c9;
+  }
+  [data-stage='available'],
+  [data-stage='booked'] {
+    background: #dbe6da;
+  }
+  [data-stage='hold'],
+  [data-stage='called'] {
+    background: #f7efdc;
+  }
+  [data-stage='sold'],
+  [data-stage='closed'] {
+    background: #e9e5dc;
+  }
+  .savebar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 14px 20px;
+    background: var(--color-deep);
+    color: var(--color-ivory);
+  }
+  @media (min-width: 1024px) {
+    .savebar {
+      left: 264px;
+      padding: 14px 40px;
+    }
+  }
+  .bar-row {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0 13px;
+  }
+  .bar-row i {
+    position: absolute;
+    left: 0;
+    bottom: 4px;
+    height: 4px;
+    background: var(--color-gold);
+  }
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 180px;
+    margin-top: 12px;
+    border-bottom: 1px solid var(--color-ink);
+  }
+  .chart span {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+  }
+  .chart i {
+    width: 100%;
+    min-height: 1px;
+    background: var(--color-navy);
+  }
+  .chart span:hover i {
+    background: var(--color-gold);
+  }
+}

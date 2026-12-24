@@ -1,0 +1,536 @@
+canvas {
+  touch-action: none !important;
+} /* the camera library clears this when it is paused, which would let the page scroll steal a drag */
+@layer components {
+  /* the levels, like the buttons in a lift */
+  .levels {
+    position: absolute;
+    left: 20px;
+    top: 108px;
+    z-index: 20;
+    width: 196px;
+  }
+  .level {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 38px;
+    text-align: left;
+    font-size: 14.5px;
+    transition:
+      background 0.18s,
+      color 0.18s;
+  }
+  .level b {
+    flex: none;
+    width: 44px;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .level span {
+    color: color-mix(in srgb, currentColor 78%, transparent);
+  }
+  li + li > .level {
+    border-top: 1px solid var(--color-rule);
+  }
+  .level:hover,
+  .level-over {
+    background: var(--color-ivory);
+    box-shadow: inset 3px 0 0 var(--color-gold);
+  }
+  .level[aria-current='true'] {
+    background: var(--color-navy);
+    color: var(--color-shell);
+  }
+  .levels-lift {
+    top: auto;
+    bottom: 156px;
+  }
+
+  /* places on a level, or one of them */
+  .side {
+    position: absolute;
+    z-index: 30;
+    inset: 0 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: 344px;
+    overflow-y: auto;
+    border-left: 1px solid var(--color-rule);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 24px;
+    border-top: 1px solid var(--color-rule);
+    text-align: left;
+    transition: background 0.18s;
+  }
+  .row:hover,
+  .row-over {
+    background: var(--color-ivory);
+    box-shadow: inset 3px 0 0 var(--color-gold);
+  }
+  .row b {
+    display: block;
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+  .row small {
+    font-size: 13.5px;
+    color: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  }
+  .row i {
+    font-style: normal;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-bronze);
+  }
+  .facts > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 24px;
+    border-top: 1px solid var(--color-rule);
+    font-size: 14.5px;
+  }
+  .facts dt {
+    flex: none;
+    color: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  }
+  .facts dd {
+    font-weight: 600;
+    text-align: right;
+  }
+  .facts .ask {
+    font-weight: 450;
+    color: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  }
+  .style {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 9px 24px;
+    text-align: left;
+    font-size: 15px;
+    transition: background 0.18s;
+  }
+  .style + .style {
+    border-top: 1px solid var(--color-rule);
+  }
+  .style span {
+    display: flex;
+    flex: none;
+    width: 50px;
+    height: 34px;
+  }
+  .style b {
+    font-weight: 600;
+  }
+  .style[aria-checked='true'] {
+    background: var(--color-ivory);
+    box-shadow: inset 3px 0 0 var(--color-gold);
+  }
+
+  .chip {
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid #b7a98f;
+    border-radius: 2px;
+    font-size: 14px;
+    font-weight: 550;
+    transition:
+      background 0.18s,
+      color 0.18s;
+  }
+  .chip:hover {
+    background: #fff;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-navy);
+    border-color: var(--color-navy);
+    color: var(--color-shell);
+  }
+
+  .stops {
+    position: absolute;
+    left: 20px;
+    bottom: 100px;
+    z-index: 20;
+    display: flex;
+    gap: 8px;
+    max-width: calc(100% - 40px);
+  }
+  .daynight {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    z-index: 20;
+    display: flex;
+  }
+  .daynight button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 58px;
+    padding: 0 16px;
+    font-size: 14.5px;
+    font-weight: 550;
+  }
+  .daynight button[aria-pressed='true'] {
+    background: var(--color-navy);
+    color: var(--color-shell);
+  }
+
+  .timebar {
+    position: absolute;
+    left: 246px;
+    bottom: 20px;
+    z-index: 20;
+    width: 380px;
+    height: 58px;
+    padding: 9px 20px 0;
+    white-space: nowrap;
+  }
+  .tag-small {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 13.5px;
+  }
+  /* the walk round the building: a button to start it, a caption while it runs */
+  .guide-start {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    z-index: 20;
+  }
+  .guide {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    z-index: 46;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    width: min(440px, calc(100% - 40px));
+    padding: 16px 20px 18px;
+  }
+  .guide i {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--color-gold);
+    transition: width 0.6s ease;
+  }
+  .liftdoors {
+    position: absolute;
+    inset: 0;
+    z-index: 45;
+    display: grid;
+    place-items: center;
+    background: var(--color-navy);
+    color: var(--color-ivory);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.36s ease;
+  }
+  .liftdoors-shut {
+    opacity: 1;
+  }
+
+  @media (min-width: 1024px) {
+    .with-side .stops {
+      max-width: calc(100% - 384px);
+    }
+    /* between the day and night buttons and the zoom buttons */
+    .with-side .timebar {
+      width: min(380px, calc(100% - 762px));
+    }
+  }
+  @media (min-width: 1024px) and (max-width: 1160px) {
+    .with-side .timebar span {
+      display: none;
+    }
+  }
+  @media (max-width: 1023px) {
+    /* the list or the card comes up over these */
+    .with-side :is(.daynight, .timebar, .stops) {
+      display: none;
+    }
+    .side {
+      inset: auto 0 0;
+      width: auto;
+      max-height: 44%;
+      border-left: 0;
+      border-top: 1px solid var(--color-rule);
+    }
+    .levels {
+      left: 12px;
+      top: 70px;
+      width: 46px;
+    }
+    .level {
+      height: 37px;
+    }
+    .level b {
+      width: 46px;
+    }
+    .level span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    /* one level is open: its list comes up from below, so the lift buttons lie down across the top */
+    .levels-row {
+      right: 12px;
+      width: auto;
+    }
+    .levels-row ul {
+      display: flex;
+    }
+    .levels-row li {
+      flex: 1;
+      min-width: 0;
+    }
+    .levels-row .level {
+      height: 42px;
+    }
+    .levels-row .level b {
+      width: 100%;
+    }
+    .levels-row li + li > .level {
+      border-top: 0;
+      border-left: 1px solid var(--color-rule);
+    }
+    .levels-lift {
+      top: auto;
+      bottom: 132px;
+      width: 196px;
+    }
+    .levels-lift .level span {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+    .stops {
+      left: 12px;
+      bottom: 74px;
+      max-width: calc(100% - 24px);
+    }
+    .daynight {
+      left: 12px;
+      bottom: 12px;
+    }
+    .guide-start {
+      right: 12px;
+      top: auto;
+      bottom: 74px;
+    }
+    .guide {
+      left: 12px;
+      bottom: 12px;
+      width: calc(100% - 24px);
+    }
+    .daynight button {
+      height: 50px;
+      padding: 0 13px;
+    }
+    .daynight span {
+      display: none;
+    }
+    .timebar {
+      left: 112px;
+      right: 12px;
+      bottom: 12px;
+      width: auto;
+      height: 50px;
+      padding: 5px 16px 0;
+      white-space: nowrap;
+    }
+    .timebar .sun {
+      display: block;
+      height: 20px;
+    }
+    .facts > div {
+      padding: 8px 20px;
+    }
+    .row,
+    .style {
+      padding-inline: 20px;
+    }
+  }
+  /* unit numbers over the open floor: the number always, the size on hover */
+  .tag {
+    display: flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 12px;
+    background: var(--color-shell);
+    color: var(--color-ink);
+    font: 600 15px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: auto;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      opacity 0.2s,
+      visibility 0.2s;
+  }
+  .tag[data-off='true'] {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .tag span {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    font-weight: 450;
+    transition:
+      max-width 0.3s ease,
+      opacity 0.2s,
+      margin 0.3s;
+  }
+  .tag-on,
+  .tag:focus-visible {
+    background: var(--color-navy);
+    color: var(--color-shell);
+  }
+  .tag-on span,
+  .tag:focus-visible span {
+    max-width: 200px;
+    opacity: 1;
+    margin-left: 10px;
+  }
+  @media (pointer: coarse) {
+    .tag {
+      pointer-events: none;
+    }
+  } /* a finger goes straight through to the building, so a pinch or tap may start on a number */
+
+  /* over every motorcycle nearby: a gold point that opens into its name */
+  .bike-mark {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    color: var(--color-shell);
+    font: 600 15px var(--font-sans);
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+  .bike-mark i {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    border: 3px solid var(--color-shell);
+    background: var(--color-gold);
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+  .bike-mark span {
+    max-width: 0;
+    overflow: hidden;
+    background: var(--color-navy);
+    line-height: 34px;
+    transition:
+      max-width 0.3s ease,
+      margin 0.3s;
+  }
+  .bike-mark-on i,
+  .bike-mark:focus-visible i {
+    transform: scale(1.15);
+  }
+  .bike-mark-on span,
+  .bike-mark:focus-visible span {
+    max-width: 220px;
+    margin-left: 8px;
+    padding: 0 12px;
+  }
+
+  .bottom-row {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px;
+    padding: 12px;
+    pointer-events: none;
+  }
+  .bottom-row > * {
+    pointer-events: auto;
+  }
+  .stop {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 15px;
+    font-size: 14.5px;
+    font-weight: 550;
+    white-space: nowrap;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .stop + .stop {
+    border-left: 1px solid var(--color-rule);
+  }
+  .stop:hover {
+    background: var(--color-ivory);
+  }
+  .stop[aria-pressed='true'] {
+    background: var(--color-navy);
+    color: var(--color-shell);
+  }
+
+  /* time of day: the track shows the colour of the sky at each hour */
+  .sun {
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+  }
+  .sun:active {
+    cursor: grabbing;
+  }
+  .sun::-webkit-slider-runnable-track {
+    height: 5px;
+    background: var(--sky);
+  }
+  .sun::-moz-range-track {
+    height: 5px;
+    background: var(--sky);
+  }
+  .sun::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -7.5px;
+    border-radius: 50%;
+    background: var(--color-shell);
+    border: 5px solid var(--color-navy);
+  }
+  .sun::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-shell);
+    border: 5px solid var(--color-navy);
+  }
+}
